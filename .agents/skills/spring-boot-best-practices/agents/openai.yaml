@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spring Boot Best Practices"
+  short_description: "Genera APIs y monolitos Spring por capas"
+  default_prompt: "Usa $spring-boot-best-practices para crear una aplicación Spring Boot por capas con Maven y Java 25."
