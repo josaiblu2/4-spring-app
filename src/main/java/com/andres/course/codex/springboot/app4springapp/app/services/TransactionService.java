@@ -10,4 +10,6 @@ public interface TransactionService {
 	List<Transaction> findAll();
 
 	Transaction save(TransactionForm form);
+
+	void deleteById(Long id);
 }

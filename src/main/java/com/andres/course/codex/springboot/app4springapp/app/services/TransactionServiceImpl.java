@@ -35,4 +35,10 @@ public class TransactionServiceImpl implements TransactionService {
 	public Transaction save(TransactionForm form) {
 		return repository.save(mapper.toEntity(form));
 	}
+
+	@Override
+	@Transactional
+	public void deleteById(Long id) {
+		repository.deleteById(id);
+	}
 }

@@ -72,4 +72,11 @@ class TransactionServiceImplTests {
 		verify(mapper).toEntity(form);
 		verify(repository).save(transaction);
 	}
+
+	@Test
+	void deletesTransactionById() {
+		service.deleteById(7L);
+
+		verify(repository).deleteById(7L);
+	}
 }

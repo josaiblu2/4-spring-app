@@ -84,6 +84,15 @@ class TransactionControllerTests {
 	}
 
 	@Test
+	void deletesTransactionAndRedirectsToList() throws Exception {
+		mockMvc.perform(post("/transactions/7/delete"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/transactions"));
+
+		verify(service).deleteById(7L);
+	}
+
+	@Test
 	void returnsFormWhenTransactionIsInvalid() throws Exception {
 		mockMvc.perform(post("/transactions")
 				.param("description", "")
