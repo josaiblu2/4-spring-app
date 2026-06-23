@@ -4,9 +4,25 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Movimientos</title>
+	<script>
+		tailwind = {
+			config: {
+				darkMode: 'class'
+			}
+		};
+		if (localStorage.getItem('theme') === 'dark') {
+			document.documentElement.classList.add('dark');
+		}
+	</script>
 	<script src="https://cdn.tailwindcss.com"></script>
+	<script>
+		tailwind.config = {
+			darkMode: 'class'
+		};
+	</script>
+	<script th:src="@{/js/theme.js}" defer></script>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900">
+<body class="min-h-screen bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
 	<header th:replace="~{fragments/header :: header}"></header>
 	<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 

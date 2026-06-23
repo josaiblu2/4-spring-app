@@ -3,38 +3,42 @@
 <body>
 	<main th:replace="~{layouts/base :: layout(~{::section})}">
 		<section class="space-y-6">
-			<div class="rounded-2xl bg-white p-6 shadow-sm">
+			<div class="rounded-2xl bg-white p-6 shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40">
 				<div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
 					<div>
-						<h2 class="text-2xl font-semibold text-slate-900">Listado de transacciones</h2>
-						<p class="mt-1 text-sm text-slate-500">Consulta tus ingresos y egresos registrados.</p>
+						<h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Listado de transacciones</h2>
+						<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Consulta tus ingresos y egresos registrados.</p>
 					</div>
-					<span class="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
-							th:text="|Total: ${#lists.size(transactions)}|">Total: 0</span>
+					<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+						<span class="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+								th:text="|Total: ${#lists.size(transactions)}|">Total: 0</span>
+						<a class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus:ring-offset-slate-900"
+								th:href="@{/transactions/create}">Nueva transaccion</a>
+					</div>
 				</div>
 			</div>
 
-			<div class="overflow-hidden rounded-2xl bg-white shadow-sm">
-				<table class="min-w-full divide-y divide-slate-200">
-					<thead class="bg-slate-50">
+			<div class="overflow-hidden rounded-2xl bg-white shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40">
+				<table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+					<thead class="bg-slate-50 dark:bg-slate-800/80">
 						<tr>
-							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Descripción</th>
-							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Tipo</th>
-							<th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Monto</th>
-							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha</th>
+							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Descripción</th>
+							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Tipo</th>
+							<th class="w-40 px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Monto</th>
+							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Fecha</th>
 						</tr>
 					</thead>
-					<tbody class="divide-y divide-slate-100 bg-white">
+					<tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
 						<tr th:if="${#lists.isEmpty(transactions)}">
-							<td colspan="4" class="px-6 py-8 text-center text-sm text-slate-500">
+							<td colspan="4" class="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
 								No hay transacciones registradas.
 							</td>
 						</tr>
-						<tr th:each="transaction : ${transactions}" class="hover:bg-slate-50">
-							<td class="px-6 py-4 text-sm font-medium text-slate-900" th:text="${transaction.description}">Pago de nómina</td>
-							<td class="px-6 py-4 text-sm text-slate-600" th:text="${transaction.type.label}">Ingreso</td>
-							<td class="px-6 py-4 text-right text-sm font-semibold text-slate-900" th:text="${transaction.amount}">1500.00</td>
-							<td class="px-6 py-4 text-sm text-slate-600" th:text="${transaction.transactionDate}">2026-06-01</td>
+						<tr th:each="transaction : ${transactions}" class="hover:bg-slate-50 dark:hover:bg-slate-800/70">
+							<td class="px-6 py-4 text-sm font-medium text-slate-900 dark:text-slate-100" th:text="${transaction.description}">Pago de nómina</td>
+							<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300" th:text="${transaction.type.label}">Ingreso</td>
+							<td class="w-40 px-6 py-4 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100" th:text="${transaction.amount}">1500.00</td>
+							<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300" th:text="${transaction.transactionDate}">2026-06-01</td>
 						</tr>
 					</tbody>
 				</table>

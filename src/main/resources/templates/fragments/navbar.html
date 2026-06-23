@@ -1,10 +1,23 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-	<nav th:fragment="navbar" class="border-b border-slate-200 bg-white">
-		<div class="mx-auto flex max-w-6xl gap-4 px-4 py-3 text-sm font-medium">
-			<a class="text-blue-700 hover:text-blue-900" th:href="@{/transactions}">Transacciones</a>
-			<a class="text-slate-500 hover:text-slate-700" th:href="@{/actuator}">Actuator</a>
+	<nav th:fragment="navbar" class="border-b border-slate-200 bg-white transition-colors dark:border-slate-800 dark:bg-slate-900">
+		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 text-sm font-medium sm:flex-row sm:items-center sm:justify-between">
+			<div class="flex gap-4">
+				<a class="text-blue-700 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300" th:href="@{/transactions}">Transacciones</a>
+				<a class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200" th:href="@{/actuator}">Actuator</a>
+			</div>
+			<div class="flex items-center gap-3">
+				<span class="text-slate-500 dark:text-slate-400">Tema</span>
+				<button id="theme-toggle"
+						type="button"
+						class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+						aria-label="Cambiar tema"
+						aria-pressed="false">
+					<span id="theme-toggle-icon" aria-hidden="true">Sol</span>
+					<span id="theme-toggle-label">Claro</span>
+				</button>
+			</div>
 		</div>
 	</nav>
 </body>
