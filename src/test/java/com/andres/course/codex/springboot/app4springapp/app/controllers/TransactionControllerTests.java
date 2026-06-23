@@ -60,6 +60,7 @@ class TransactionControllerTests {
 				.andExpect(view().name("transactions/form"))
 				.andExpect(model().attributeExists("transaction"))
 				.andExpect(model().attribute("transactionTypes", TransactionType.values()))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Selecciona un tipo")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("Guardar transaccion")));
 	}
 
@@ -86,12 +87,48 @@ class TransactionControllerTests {
 	void returnsFormWhenTransactionIsInvalid() throws Exception {
 		mockMvc.perform(post("/transactions")
 				.param("description", "")
-				.param("type", "EXPENSE")
+				.param("type", "")
 				.param("amount", "0.00")
+				.param("transactionDate", "2026-06-24"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("transactions/form"))
+				.andExpect(model().attributeHasFieldErrors("transaction", "description", "type", "amount", "transactionDate"))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("La descripcion es obligatoria.")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Selecciona el tipo de transaccion.")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("El monto debe ser mayor a 0.")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("La fecha no puede ser futura.")));
+
+		verify(service, never()).save(org.mockito.ArgumentMatchers.any(TransactionForm.class));
+	}
+
+	@Test
+	void returnsFormWhenTransactionHasInvalidFormats() throws Exception {
+		mockMvc.perform(post("/transactions")
+				.param("description", "Pago gasolina")
+				.param("type", "EXPENSE")
+				.param("amount", "abc")
+				.param("transactionDate", "fecha"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("transactions/form"))
+				.andExpect(model().attributeHasFieldErrors("transaction", "amount", "transactionDate"))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Ingresa un monto valido.")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Ingresa una fecha valida.")));
+
+		verify(service, never()).save(org.mockito.ArgumentMatchers.any(TransactionForm.class));
+	}
+
+	@Test
+	void returnsFormWhenDescriptionIsTooShort() throws Exception {
+		mockMvc.perform(post("/transactions")
+				.param("description", "Taxi")
+				.param("type", "EXPENSE")
+				.param("amount", "120.00")
 				.param("transactionDate", "2026-06-03"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("transactions/form"))
-				.andExpect(model().attributeHasFieldErrors("transaction", "description", "amount"));
+				.andExpect(model().attributeHasFieldErrors("transaction", "description"))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString(
+						"La descripcion debe tener entre 8 y 140 caracteres.")));
 
 		verify(service, never()).save(org.mockito.ArgumentMatchers.any(TransactionForm.class));
 	}
