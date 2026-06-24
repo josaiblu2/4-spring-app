@@ -51,8 +51,9 @@ class TransactionControllerTests {
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"theme-toggle\"")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("darkMode: 'class'")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/theme.js")))
-				.andExpect(content().string(org.hamcrest.Matchers.containsString(
-						"Confirma que deseas eliminar esta transaccion")));
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("cdn.jsdelivr.net/npm/sweetalert2@11")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/transactions.js")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("js-delete-transaction-form")));
 	}
 
 	@Test
