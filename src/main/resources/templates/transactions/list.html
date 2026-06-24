@@ -11,12 +11,80 @@
 					</div>
 					<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
 						<span class="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
-								th:text="|Total: ${#lists.size(transactions)}|">Total: 0</span>
+								th:text="|Total: ${transactionsPage.totalElements}|">Total: 0</span>
 						<a class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus:ring-offset-slate-900"
 								th:href="@{/transactions/create}">Nueva transaccion</a>
 					</div>
 				</div>
 			</div>
+
+			<form class="rounded-2xl bg-white p-6 shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40"
+					method="get"
+					th:action="@{/transactions}"
+					th:object="${filters}">
+				<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+					<div>
+						<h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Filtros y busqueda</h3>
+						<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Afina el listado por texto, tipo, fecha y monto.</p>
+					</div>
+					<a th:if="${filters.hasFilters()}"
+							class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-900"
+							th:href="@{/transactions}">Limpiar filtros</a>
+				</div>
+				<div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+					<label class="space-y-1 xl:col-span-2">
+						<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Busqueda</span>
+						<input class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-300 dark:focus:ring-cyan-900/40"
+								type="search"
+								th:field="*{query}"
+								placeholder="Descripcion" />
+					</label>
+					<label class="space-y-1">
+						<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tipo</span>
+						<select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-300 dark:focus:ring-cyan-900/40"
+								th:field="*{type}">
+							<option value="">Todos</option>
+							<option th:each="transactionType : ${transactionTypes}"
+									th:value="${transactionType}"
+									th:text="${transactionType.label}">Ingreso</option>
+						</select>
+					</label>
+					<label class="space-y-1">
+						<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Fecha desde</span>
+						<input class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-300 dark:focus:ring-cyan-900/40"
+								type="date"
+								th:field="*{startDate}" />
+					</label>
+					<label class="space-y-1">
+						<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Fecha hasta</span>
+						<input class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-300 dark:focus:ring-cyan-900/40"
+								type="date"
+								th:field="*{endDate}" />
+					</label>
+					<label class="space-y-1">
+						<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Monto minimo</span>
+						<input class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-300 dark:focus:ring-cyan-900/40"
+								type="number"
+								min="0"
+								step="0.01"
+								th:field="*{minAmount}"
+								placeholder="0.00" />
+					</label>
+					<label class="space-y-1">
+						<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Monto maximo</span>
+						<input class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-300 dark:focus:ring-cyan-900/40"
+								type="number"
+								min="0"
+								step="0.01"
+								th:field="*{maxAmount}"
+								placeholder="0.00" />
+					</label>
+				</div>
+				<div class="mt-5 flex justify-end">
+					<button class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus:ring-offset-slate-900"
+							type="submit">Aplicar filtros</button>
+				</div>
+			</form>
 
 			<div class="overflow-hidden rounded-2xl bg-white shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40">
 				<table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
@@ -32,7 +100,8 @@
 					<tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
 						<tr th:if="${#lists.isEmpty(transactions)}">
 							<td colspan="5" class="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-								No hay transacciones registradas.
+								<span th:if="${filters.hasFilters()}">No hay transacciones que coincidan con los filtros.</span>
+								<span th:unless="${filters.hasFilters()}">No hay transacciones registradas.</span>
 							</td>
 						</tr>
 						<tr th:each="transaction : ${transactions}" class="hover:bg-slate-50 dark:hover:bg-slate-800/70">
@@ -60,6 +129,34 @@
 						</tr>
 					</tbody>
 				</table>
+				<div class="flex flex-col gap-3 border-t border-slate-200 px-6 py-4 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
+					<p th:if="${transactionsPage.totalElements > 0}"
+							th:text="|Pagina ${transactionsPage.number + 1} de ${transactionsPage.totalPages} · Mostrando ${#lists.size(transactions)} de ${transactionsPage.totalElements}|">
+						Pagina 1 de 1
+					</p>
+					<p th:unless="${transactionsPage.totalElements > 0}">Sin resultados para paginar.</p>
+					<nav th:if="${transactionsPage.totalPages > 1}"
+							class="flex flex-wrap items-center justify-end gap-2"
+							aria-label="Paginacion de transacciones">
+						<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-300 px-3 font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								th:classappend="${transactionsPage.first} ? ' pointer-events-none opacity-50'"
+								th:href="@{/transactions(page=0,size=8,query=${filters.query},type=${filters.type},startDate=${filters.startDate},endDate=${filters.endDate},minAmount=${filters.minAmount},maxAmount=${filters.maxAmount})}">Primera</a>
+						<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-300 px-3 font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								th:classappend="${transactionsPage.first} ? ' pointer-events-none opacity-50'"
+								th:href="@{/transactions(page=${transactionsPage.number - 1},size=8,query=${filters.query},type=${filters.type},startDate=${filters.startDate},endDate=${filters.endDate},minAmount=${filters.minAmount},maxAmount=${filters.maxAmount})}">Anterior</a>
+						<a th:each="pageNumber : ${pageNumbers}"
+								class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 font-semibold transition"
+								th:classappend="${pageNumber == transactionsPage.number} ? ' border-blue-700 bg-blue-700 text-white dark:border-cyan-300 dark:bg-cyan-300 dark:text-slate-950' : ' border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'"
+								th:href="@{/transactions(page=${pageNumber},size=8,query=${filters.query},type=${filters.type},startDate=${filters.startDate},endDate=${filters.endDate},minAmount=${filters.minAmount},maxAmount=${filters.maxAmount})}"
+								th:text="${pageNumber + 1}">1</a>
+						<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-300 px-3 font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								th:classappend="${transactionsPage.last} ? ' pointer-events-none opacity-50'"
+								th:href="@{/transactions(page=${transactionsPage.number + 1},size=8,query=${filters.query},type=${filters.type},startDate=${filters.startDate},endDate=${filters.endDate},minAmount=${filters.minAmount},maxAmount=${filters.maxAmount})}">Siguiente</a>
+						<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-300 px-3 font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								th:classappend="${transactionsPage.last} ? ' pointer-events-none opacity-50'"
+								th:href="@{/transactions(page=${transactionsPage.totalPages - 1},size=8,query=${filters.query},type=${filters.type},startDate=${filters.startDate},endDate=${filters.endDate},minAmount=${filters.minAmount},maxAmount=${filters.maxAmount})}">Ultima</a>
+					</nav>
+				</div>
 			</div>
 			<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
 			<script th:src="@{/js/transactions.js}" defer></script>

@@ -3,6 +3,8 @@ package com.andres.course.codex.springboot.app4springapp.app.controllers;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -18,10 +20,15 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
+import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
 import com.andres.course.codex.springboot.app4springapp.app.models.TransactionType;
 import com.andres.course.codex.springboot.app4springapp.app.services.TransactionService;
@@ -42,19 +49,84 @@ class TransactionControllerTests {
 				TransactionType.INCOME,
 				new BigDecimal("1500.00"),
 				LocalDate.of(2026, 6, 1)));
-		when(service.findAll()).thenReturn(transactions);
+		var transactionsPage = new PageImpl<>(transactions);
+		when(service.search(eq(new TransactionSearchCriteria(null, null, null, null, null, null)),
+				any(Pageable.class))).thenReturn(transactionsPage);
 
 		mockMvc.perform(get("/transactions"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("transactions/list"))
 				.andExpect(model().attribute("transactions", transactions))
+				.andExpect(model().attribute("transactionsPage", transactionsPage))
+				.andExpect(model().attributeExists("filters"))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"theme-toggle\"")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Filtros y busqueda")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("darkMode: 'class'")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/theme.js")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("cdn.jsdelivr.net/npm/sweetalert2@11")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/transactions.js")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("Editar")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("js-delete-transaction-form")));
+
+		verify(service).search(eq(new TransactionSearchCriteria(null, null, null, null, null, null)),
+				org.mockito.ArgumentMatchers.argThat(pageable -> pageable.getPageSize() == 8));
+	}
+
+	@Test
+	void listsTransactionsWithFilters() throws Exception {
+		var transactions = List.of(new Transaction(
+				"Pago de nomina",
+				TransactionType.INCOME,
+				new BigDecimal("1500.00"),
+				LocalDate.of(2026, 6, 1)));
+		var filters = new TransactionSearchCriteria(
+				"nomina",
+				TransactionType.INCOME,
+				LocalDate.of(2026, 6, 1),
+				LocalDate.of(2026, 6, 30),
+				new BigDecimal("1000.00"),
+				new BigDecimal("2000.00"));
+		var transactionsPage = new PageImpl<>(transactions);
+		when(service.search(eq(filters), any(Pageable.class))).thenReturn(transactionsPage);
+
+		mockMvc.perform(get("/transactions")
+				.param("query", "nomina")
+				.param("type", "INCOME")
+				.param("startDate", "2026-06-01")
+				.param("endDate", "2026-06-30")
+				.param("minAmount", "1000.00")
+				.param("maxAmount", "2000.00"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("transactions/list"))
+				.andExpect(model().attribute("transactions", transactions))
+				.andExpect(model().attribute("transactionsPage", transactionsPage))
+				.andExpect(model().attribute("filters", filters))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Limpiar filtros")));
+
+		verify(service).search(eq(filters), org.mockito.ArgumentMatchers.argThat(pageable -> pageable.getPageSize() == 8));
+	}
+
+	@Test
+	void listsTransactionsWithCenteredPageRange() throws Exception {
+		var transactions = List.of(new Transaction(
+				"Pago de nomina",
+				TransactionType.INCOME,
+				new BigDecimal("1500.00"),
+				LocalDate.of(2026, 6, 1)));
+		var pageable = PageRequest.of(6, 8, Sort.by(
+				Sort.Order.desc("transactionDate"),
+				Sort.Order.desc("id")));
+		var transactionsPage = new PageImpl<>(transactions, pageable, 96);
+		when(service.search(eq(new TransactionSearchCriteria(null, null, null, null, null, null)),
+				any(Pageable.class))).thenReturn(transactionsPage);
+
+		mockMvc.perform(get("/transactions").param("page", "6"))
+				.andExpect(status().isOk())
+				.andExpect(model().attribute("pageNumbers", List.of(3, 4, 5, 6, 7, 8, 9)))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Primera")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Anterior")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Siguiente")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Ultima")));
 	}
 
 	@Test

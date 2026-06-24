@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,10 +22,21 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 	@Query("""
 			select t
 			from Transaction t
-			where lower(t.description) like lower(concat('%', :description, '%'))
-			order by t.transactionDate desc
+			where (:query is null or :query = '' or lower(t.description) like lower(concat('%', :query, '%')))
+			  and (:type is null or t.type = :type)
+			  and (:startDate is null or t.transactionDate >= :startDate)
+			  and (:endDate is null or t.transactionDate <= :endDate)
+			  and (:minAmount is null or t.amount >= :minAmount)
+			  and (:maxAmount is null or t.amount <= :maxAmount)
 			""")
-	List<Transaction> searchByDescription(@Param("description") String description);
+	Page<Transaction> search(
+			@Param("query") String query,
+			@Param("type") TransactionType type,
+			@Param("startDate") LocalDate startDate,
+			@Param("endDate") LocalDate endDate,
+			@Param("minAmount") BigDecimal minAmount,
+			@Param("maxAmount") BigDecimal maxAmount,
+			Pageable pageable);
 
 	@Query("""
 			select coalesce(sum(t.amount), 0)

@@ -2,11 +2,14 @@ package com.andres.course.codex.springboot.app4springapp.app.services;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
+import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
 import com.andres.course.codex.springboot.app4springapp.app.mappers.TransactionMapper;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
 import com.andres.course.codex.springboot.app4springapp.app.repositories.TransactionRepository;
@@ -28,6 +31,23 @@ public class TransactionServiceImpl implements TransactionService {
 		return repository.findAll(Sort.by(
 				Sort.Order.desc("transactionDate"),
 				Sort.Order.desc("id")));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Page<Transaction> search(TransactionSearchCriteria criteria, Pageable pageable) {
+		if (criteria == null || !criteria.hasFilters()) {
+			return repository.findAll(pageable);
+		}
+
+		return repository.search(
+				criteria.hasQuery() ? criteria.query() : null,
+				criteria.type(),
+				criteria.startDate(),
+				criteria.endDate(),
+				criteria.minAmount(),
+				criteria.maxAmount(),
+				pageable);
 	}
 
 	@Override

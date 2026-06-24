@@ -7,6 +7,8 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
@@ -59,10 +61,19 @@ class TransactionRepositoryTests {
 	}
 
 	@Test
-	void searchesTransactionsByDescriptionIgnoringCase() {
-		var transactions = repository.searchByDescription("VENTA");
+	void searchesTransactionsByFilters() {
+		var transactions = repository.search(
+				"VENTA",
+				TransactionType.INCOME,
+				LocalDate.of(2026, 6, 1),
+				LocalDate.of(2026, 6, 30),
+				new BigDecimal("200.00"),
+				new BigDecimal("300.00"),
+				PageRequest.of(0, 8, Sort.by(
+						Sort.Order.desc("transactionDate"),
+						Sort.Order.desc("id"))));
 
-		assertThat(transactions)
+		assertThat(transactions.getContent())
 				.singleElement()
 				.extracting(Transaction::getDescription)
 				.isEqualTo("Venta de producto");

@@ -14,9 +14,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
+import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
 import com.andres.course.codex.springboot.app4springapp.app.mappers.TransactionMapper;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
 import com.andres.course.codex.springboot.app4springapp.app.models.TransactionType;
@@ -50,6 +53,65 @@ class TransactionServiceImplTests {
 
 		assertThat(result).isEqualTo(transactions);
 		verify(repository).findAll(sort);
+	}
+
+	@Test
+	void searchesTransactionsWithFilters() {
+		var criteria = new TransactionSearchCriteria(
+				" nomina ",
+				TransactionType.INCOME,
+				LocalDate.of(2026, 6, 1),
+				LocalDate.of(2026, 6, 30),
+				new BigDecimal("1000.00"),
+				new BigDecimal("2000.00"));
+		var transactions = List.of(new Transaction(
+				"Pago de nomina",
+				TransactionType.INCOME,
+				new BigDecimal("1500.00"),
+				LocalDate.of(2026, 6, 1)));
+		var pageable = PageRequest.of(0, 8, Sort.by(
+				Sort.Order.desc("transactionDate"),
+				Sort.Order.desc("id")));
+		var page = new PageImpl<>(transactions, pageable, transactions.size());
+		when(repository.search(
+				"nomina",
+				TransactionType.INCOME,
+				LocalDate.of(2026, 6, 1),
+				LocalDate.of(2026, 6, 30),
+				new BigDecimal("1000.00"),
+				new BigDecimal("2000.00"),
+				pageable)).thenReturn(page);
+
+		var result = service.search(criteria, pageable);
+
+		assertThat(result).isEqualTo(page);
+		verify(repository).search(
+				"nomina",
+				TransactionType.INCOME,
+				LocalDate.of(2026, 6, 1),
+				LocalDate.of(2026, 6, 30),
+				new BigDecimal("1000.00"),
+				new BigDecimal("2000.00"),
+				pageable);
+	}
+
+	@Test
+	void searchesAllTransactionsWhenCriteriaIsEmpty() {
+		var pageable = PageRequest.of(0, 8, Sort.by(
+				Sort.Order.desc("transactionDate"),
+				Sort.Order.desc("id")));
+		var transactions = List.of(new Transaction(
+				"Pago de nomina",
+				TransactionType.INCOME,
+				new BigDecimal("1500.00"),
+				LocalDate.of(2026, 6, 1)));
+		var page = new PageImpl<>(transactions, pageable, transactions.size());
+		when(repository.findAll(pageable)).thenReturn(page);
+
+		var result = service.search(new TransactionSearchCriteria(null, null, null, null, null, null), pageable);
+
+		assertThat(result).isEqualTo(page);
+		verify(repository).findAll(pageable);
 	}
 
 	@Test

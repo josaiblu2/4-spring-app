@@ -1,5 +1,13 @@
 package com.andres.course.codex.springboot.app4springapp.app.controllers;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -10,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
+import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
 import com.andres.course.codex.springboot.app4springapp.app.models.TransactionType;
 import com.andres.course.codex.springboot.app4springapp.app.services.TransactionService;
 
@@ -18,6 +27,9 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/transactions")
 public class TransactionController {
+
+	private static final int PAGE_SIZE = 8;
+	private static final int PAGE_RANGE_SIZE = 3;
 
 	private final TransactionService service;
 
@@ -31,9 +43,31 @@ public class TransactionController {
 	}
 
 	@GetMapping
-	public String findAll(Model model) {
-		model.addAttribute("transactions", service.findAll());
+	public String findAll(@ModelAttribute("filters") TransactionSearchCriteria filters,
+			@PageableDefault(size = 8)
+			@SortDefault.SortDefaults({
+					@SortDefault(sort = "transactionDate", direction = Sort.Direction.DESC),
+					@SortDefault(sort = "id", direction = Sort.Direction.DESC)
+			}) Pageable pageable,
+			Model model) {
+		var fixedPageable = PageRequest.of(pageable.getPageNumber(), PAGE_SIZE, pageable.getSort());
+		var transactionsPage = service.search(filters, fixedPageable);
+		model.addAttribute("transactionsPage", transactionsPage);
+		model.addAttribute("transactions", transactionsPage.getContent());
+		model.addAttribute("pageNumbers", pageNumbers(transactionsPage.getNumber(), transactionsPage.getTotalPages()));
 		return "transactions/list";
+	}
+
+	private List<Integer> pageNumbers(int currentPage, int totalPages) {
+		if (totalPages <= 0) {
+			return List.of();
+		}
+
+		int firstPage = Math.max(0, currentPage - PAGE_RANGE_SIZE);
+		int lastPage = Math.min(totalPages - 1, currentPage + PAGE_RANGE_SIZE);
+		return IntStream.rangeClosed(firstPage, lastPage)
+				.boxed()
+				.toList();
 	}
 
 	@GetMapping("/create")
