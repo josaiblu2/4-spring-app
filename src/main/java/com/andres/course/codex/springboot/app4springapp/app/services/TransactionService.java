@@ -9,7 +9,11 @@ public interface TransactionService {
 
 	List<Transaction> findAll();
 
+	TransactionForm findFormById(Long id);
+
 	Transaction save(TransactionForm form);
+
+	Transaction update(Long id, TransactionForm form);
 
 	void deleteById(Long id);
 }

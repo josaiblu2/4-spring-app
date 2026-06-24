@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,6 +71,51 @@ class TransactionServiceImplTests {
 
 		assertThat(result).isEqualTo(transaction);
 		verify(mapper).toEntity(form);
+		verify(repository).save(transaction);
+	}
+
+	@Test
+	void findsFormById() {
+		var transaction = new Transaction(
+				"Pago de nomina",
+				TransactionType.INCOME,
+				new BigDecimal("1500.00"),
+				LocalDate.of(2026, 6, 1));
+		var form = new TransactionForm(
+				"Pago de nomina",
+				TransactionType.INCOME,
+				new BigDecimal("1500.00"),
+				LocalDate.of(2026, 6, 1));
+		when(repository.findById(7L)).thenReturn(Optional.of(transaction));
+		when(mapper.toForm(transaction)).thenReturn(form);
+
+		var result = service.findFormById(7L);
+
+		assertThat(result).isEqualTo(form);
+		verify(repository).findById(7L);
+		verify(mapper).toForm(transaction);
+	}
+
+	@Test
+	void updatesTransaction() {
+		var form = new TransactionForm(
+				"Pago gasolina",
+				TransactionType.EXPENSE,
+				new BigDecimal("780.50"),
+				LocalDate.of(2026, 6, 5));
+		var transaction = new Transaction(
+				"Pago anterior",
+				TransactionType.INCOME,
+				new BigDecimal("900.00"),
+				LocalDate.of(2026, 6, 1));
+		when(repository.findById(7L)).thenReturn(Optional.of(transaction));
+		when(repository.save(transaction)).thenReturn(transaction);
+
+		var result = service.update(7L, form);
+
+		assertThat(result).isEqualTo(transaction);
+		verify(repository).findById(7L);
+		verify(mapper).updateEntity(form, transaction);
 		verify(repository).save(transaction);
 	}
 

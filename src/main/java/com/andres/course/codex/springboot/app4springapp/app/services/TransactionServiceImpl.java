@@ -31,9 +31,25 @@ public class TransactionServiceImpl implements TransactionService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public TransactionForm findFormById(Long id) {
+		return repository.findById(id)
+				.map(mapper::toForm)
+				.orElseThrow();
+	}
+
+	@Override
 	@Transactional
 	public Transaction save(TransactionForm form) {
 		return repository.save(mapper.toEntity(form));
+	}
+
+	@Override
+	@Transactional
+	public Transaction update(Long id, TransactionForm form) {
+		var transaction = repository.findById(id).orElseThrow();
+		mapper.updateEntity(form, transaction);
+		return repository.save(transaction);
 	}
 
 	@Override

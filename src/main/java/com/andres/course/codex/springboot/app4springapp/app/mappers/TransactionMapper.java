@@ -15,4 +15,19 @@ public class TransactionMapper {
 				form.amount(),
 				form.transactionDate());
 	}
+
+	public TransactionForm toForm(Transaction transaction) {
+		return new TransactionForm(
+				transaction.getDescription(),
+				transaction.getType(),
+				transaction.getAmount(),
+				transaction.getTransactionDate());
+	}
+
+	public void updateEntity(TransactionForm form, Transaction transaction) {
+		transaction.setDescription(form.description());
+		transaction.setType(form.type());
+		transaction.setAmount(form.amount());
+		transaction.setTransactionDate(form.transactionDate());
+	}
 }

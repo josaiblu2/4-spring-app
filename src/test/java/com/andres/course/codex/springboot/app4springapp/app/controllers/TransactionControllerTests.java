@@ -53,6 +53,7 @@ class TransactionControllerTests {
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/theme.js")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("cdn.jsdelivr.net/npm/sweetalert2@11")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/transactions.js")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Editar")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("js-delete-transaction-form")));
 	}
 
@@ -65,6 +66,25 @@ class TransactionControllerTests {
 				.andExpect(model().attribute("transactionTypes", TransactionType.values()))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("Selecciona un tipo")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("Guardar transaccion")));
+	}
+
+	@Test
+	void showsEditForm() throws Exception {
+		var form = new TransactionForm(
+				"Pago gasolina",
+				TransactionType.EXPENSE,
+				new BigDecimal("780.50"),
+				LocalDate.of(2026, 6, 5));
+		when(service.findFormById(7L)).thenReturn(form);
+
+		mockMvc.perform(get("/transactions/7/edit"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("transactions/form"))
+				.andExpect(model().attribute("transaction", form))
+				.andExpect(model().attribute("transactionTypes", TransactionType.values()))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Editar transaccion")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Implementar cambios")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("/transactions/7")));
 	}
 
 	@Test
@@ -84,6 +104,25 @@ class TransactionControllerTests {
 				.andExpect(redirectedUrl("/transactions"));
 
 		verify(service).save(form);
+	}
+
+	@Test
+	void updatesTransactionAndRedirectsToList() throws Exception {
+		var form = new TransactionForm(
+				"Pago gasolina",
+				TransactionType.EXPENSE,
+				new BigDecimal("780.50"),
+				LocalDate.of(2026, 6, 5));
+
+		mockMvc.perform(post("/transactions/7")
+				.param("description", "Pago gasolina")
+				.param("type", "EXPENSE")
+				.param("amount", "780.50")
+				.param("transactionDate", "2026-06-05"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/transactions"));
+
+		verify(service).update(7L, form);
 	}
 
 	@Test
@@ -111,6 +150,23 @@ class TransactionControllerTests {
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("La fecha no puede ser futura.")));
 
 		verify(service, never()).save(org.mockito.ArgumentMatchers.any(TransactionForm.class));
+	}
+
+	@Test
+	void returnsEditFormWhenTransactionUpdateIsInvalid() throws Exception {
+		mockMvc.perform(post("/transactions/7")
+				.param("description", "")
+				.param("type", "")
+				.param("amount", "0.00")
+				.param("transactionDate", "2026-06-24"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("transactions/form"))
+				.andExpect(model().attributeHasFieldErrors("transaction", "description", "type", "amount", "transactionDate"))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Editar transaccion")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Implementar cambios")));
+
+		verify(service, never()).update(org.mockito.ArgumentMatchers.eq(7L),
+				org.mockito.ArgumentMatchers.any(TransactionForm.class));
 	}
 
 	@Test
