@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
@@ -34,6 +36,7 @@ import com.andres.course.codex.springboot.app4springapp.app.models.TransactionTy
 import com.andres.course.codex.springboot.app4springapp.app.services.TransactionService;
 
 @WebMvcTest(TransactionController.class)
+@WithMockUser(username = "andres@example.com", roles = "USER")
 class TransactionControllerTests {
 
 	@Autowired
@@ -168,6 +171,7 @@ class TransactionControllerTests {
 				LocalDate.of(2026, 6, 3));
 
 		mockMvc.perform(post("/transactions")
+				.with(csrf())
 				.param("description", "Supermercado")
 				.param("type", "EXPENSE")
 				.param("amount", "1640.25")
@@ -187,6 +191,7 @@ class TransactionControllerTests {
 				LocalDate.of(2026, 6, 5));
 
 		mockMvc.perform(post("/transactions/7")
+				.with(csrf())
 				.param("description", "Pago gasolina")
 				.param("type", "EXPENSE")
 				.param("amount", "780.50")
@@ -199,7 +204,7 @@ class TransactionControllerTests {
 
 	@Test
 	void deletesTransactionAndRedirectsToList() throws Exception {
-		mockMvc.perform(post("/transactions/7/delete"))
+		mockMvc.perform(post("/transactions/7/delete").with(csrf()))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/transactions"));
 
@@ -209,6 +214,7 @@ class TransactionControllerTests {
 	@Test
 	void returnsFormWhenTransactionIsInvalid() throws Exception {
 		mockMvc.perform(post("/transactions")
+				.with(csrf())
 				.param("description", "")
 				.param("type", "")
 				.param("amount", "0.00")
@@ -227,6 +233,7 @@ class TransactionControllerTests {
 	@Test
 	void returnsEditFormWhenTransactionUpdateIsInvalid() throws Exception {
 		mockMvc.perform(post("/transactions/7")
+				.with(csrf())
 				.param("description", "")
 				.param("type", "")
 				.param("amount", "0.00")
@@ -244,6 +251,7 @@ class TransactionControllerTests {
 	@Test
 	void returnsFormWhenTransactionHasInvalidFormats() throws Exception {
 		mockMvc.perform(post("/transactions")
+				.with(csrf())
 				.param("description", "Pago gasolina")
 				.param("type", "EXPENSE")
 				.param("amount", "abc")
@@ -260,6 +268,7 @@ class TransactionControllerTests {
 	@Test
 	void returnsFormWhenDescriptionIsTooShort() throws Exception {
 		mockMvc.perform(post("/transactions")
+				.with(csrf())
 				.param("description", "Taxi")
 				.param("type", "EXPENSE")
 				.param("amount", "120.00")

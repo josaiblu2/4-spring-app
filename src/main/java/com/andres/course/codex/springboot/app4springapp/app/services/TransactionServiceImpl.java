@@ -13,22 +13,26 @@ import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSear
 import com.andres.course.codex.springboot.app4springapp.app.mappers.TransactionMapper;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
 import com.andres.course.codex.springboot.app4springapp.app.repositories.TransactionRepository;
+import com.andres.course.codex.springboot.app4springapp.app.security.AuthenticatedUserService;
 
 @Service
 public class TransactionServiceImpl implements TransactionService {
 
 	private final TransactionRepository repository;
 	private final TransactionMapper mapper;
+	private final AuthenticatedUserService authenticatedUserService;
 
-	public TransactionServiceImpl(TransactionRepository repository, TransactionMapper mapper) {
+	public TransactionServiceImpl(TransactionRepository repository, TransactionMapper mapper,
+			AuthenticatedUserService authenticatedUserService) {
 		this.repository = repository;
 		this.mapper = mapper;
+		this.authenticatedUserService = authenticatedUserService;
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<Transaction> findAll() {
-		return repository.findAll(Sort.by(
+		return repository.findByUser(authenticatedUserService.currentUser(), Sort.by(
 				Sort.Order.desc("transactionDate"),
 				Sort.Order.desc("id")));
 	}
@@ -36,11 +40,13 @@ public class TransactionServiceImpl implements TransactionService {
 	@Override
 	@Transactional(readOnly = true)
 	public Page<Transaction> search(TransactionSearchCriteria criteria, Pageable pageable) {
+		var currentUser = authenticatedUserService.currentUser();
 		if (criteria == null || !criteria.hasFilters()) {
-			return repository.findAll(pageable);
+			return repository.findByUser(currentUser, pageable);
 		}
 
 		return repository.search(
+				currentUser,
 				criteria.hasQuery() ? criteria.query() : null,
 				criteria.type(),
 				criteria.startDate(),
@@ -53,7 +59,7 @@ public class TransactionServiceImpl implements TransactionService {
 	@Override
 	@Transactional(readOnly = true)
 	public TransactionForm findFormById(Long id) {
-		return repository.findById(id)
+		return repository.findByIdAndUser(id, authenticatedUserService.currentUser())
 				.map(mapper::toForm)
 				.orElseThrow();
 	}
@@ -61,13 +67,15 @@ public class TransactionServiceImpl implements TransactionService {
 	@Override
 	@Transactional
 	public Transaction save(TransactionForm form) {
-		return repository.save(mapper.toEntity(form));
+		var transaction = mapper.toEntity(form);
+		transaction.setUser(authenticatedUserService.currentUser());
+		return repository.save(transaction);
 	}
 
 	@Override
 	@Transactional
 	public Transaction update(Long id, TransactionForm form) {
-		var transaction = repository.findById(id).orElseThrow();
+		var transaction = repository.findByIdAndUser(id, authenticatedUserService.currentUser()).orElseThrow();
 		mapper.updateEntity(form, transaction);
 		return repository.save(transaction);
 	}
@@ -75,6 +83,7 @@ public class TransactionServiceImpl implements TransactionService {
 	@Override
 	@Transactional
 	public void deleteById(Long id) {
-		repository.deleteById(id);
+		repository.findByIdAndUser(id, authenticatedUserService.currentUser())
+				.ifPresent(repository::delete);
 	}
 }

@@ -23,7 +23,10 @@ import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSear
 import com.andres.course.codex.springboot.app4springapp.app.mappers.TransactionMapper;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
 import com.andres.course.codex.springboot.app4springapp.app.models.TransactionType;
+import com.andres.course.codex.springboot.app4springapp.app.models.User;
+import com.andres.course.codex.springboot.app4springapp.app.models.UserRole;
 import com.andres.course.codex.springboot.app4springapp.app.repositories.TransactionRepository;
+import com.andres.course.codex.springboot.app4springapp.app.security.AuthenticatedUserService;
 
 @ExtendWith(MockitoExtension.class)
 class TransactionServiceImplTests {
@@ -34,8 +37,13 @@ class TransactionServiceImplTests {
 	@Mock
 	private TransactionMapper mapper;
 
+	@Mock
+	private AuthenticatedUserService authenticatedUserService;
+
 	@InjectMocks
 	private TransactionServiceImpl service;
+
+	private final User user = new User("Andres Usuario", "encoded-password", "andres@example.com", UserRole.USER);
 
 	@Test
 	void findsAllTransactions() {
@@ -47,12 +55,13 @@ class TransactionServiceImplTests {
 				TransactionType.INCOME,
 				new BigDecimal("1500.00"),
 				LocalDate.of(2026, 6, 1)));
-		when(repository.findAll(sort)).thenReturn(transactions);
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.findByUser(user, sort)).thenReturn(transactions);
 
 		var result = service.findAll();
 
 		assertThat(result).isEqualTo(transactions);
-		verify(repository).findAll(sort);
+		verify(repository).findByUser(user, sort);
 	}
 
 	@Test
@@ -73,7 +82,9 @@ class TransactionServiceImplTests {
 				Sort.Order.desc("transactionDate"),
 				Sort.Order.desc("id")));
 		var page = new PageImpl<>(transactions, pageable, transactions.size());
+		when(authenticatedUserService.currentUser()).thenReturn(user);
 		when(repository.search(
+				user,
 				"nomina",
 				TransactionType.INCOME,
 				LocalDate.of(2026, 6, 1),
@@ -86,6 +97,7 @@ class TransactionServiceImplTests {
 
 		assertThat(result).isEqualTo(page);
 		verify(repository).search(
+				user,
 				"nomina",
 				TransactionType.INCOME,
 				LocalDate.of(2026, 6, 1),
@@ -106,12 +118,13 @@ class TransactionServiceImplTests {
 				new BigDecimal("1500.00"),
 				LocalDate.of(2026, 6, 1)));
 		var page = new PageImpl<>(transactions, pageable, transactions.size());
-		when(repository.findAll(pageable)).thenReturn(page);
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.findByUser(user, pageable)).thenReturn(page);
 
 		var result = service.search(new TransactionSearchCriteria(null, null, null, null, null, null), pageable);
 
 		assertThat(result).isEqualTo(page);
-		verify(repository).findAll(pageable);
+		verify(repository).findByUser(user, pageable);
 	}
 
 	@Test
@@ -127,11 +140,13 @@ class TransactionServiceImplTests {
 				new BigDecimal("1640.25"),
 				LocalDate.of(2026, 6, 3));
 		when(mapper.toEntity(form)).thenReturn(transaction);
+		when(authenticatedUserService.currentUser()).thenReturn(user);
 		when(repository.save(transaction)).thenReturn(transaction);
 
 		var result = service.save(form);
 
 		assertThat(result).isEqualTo(transaction);
+		assertThat(transaction.getUser()).isEqualTo(user);
 		verify(mapper).toEntity(form);
 		verify(repository).save(transaction);
 	}
@@ -148,13 +163,14 @@ class TransactionServiceImplTests {
 				TransactionType.INCOME,
 				new BigDecimal("1500.00"),
 				LocalDate.of(2026, 6, 1));
-		when(repository.findById(7L)).thenReturn(Optional.of(transaction));
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.findByIdAndUser(7L, user)).thenReturn(Optional.of(transaction));
 		when(mapper.toForm(transaction)).thenReturn(form);
 
 		var result = service.findFormById(7L);
 
 		assertThat(result).isEqualTo(form);
-		verify(repository).findById(7L);
+		verify(repository).findByIdAndUser(7L, user);
 		verify(mapper).toForm(transaction);
 	}
 
@@ -170,21 +186,30 @@ class TransactionServiceImplTests {
 				TransactionType.INCOME,
 				new BigDecimal("900.00"),
 				LocalDate.of(2026, 6, 1));
-		when(repository.findById(7L)).thenReturn(Optional.of(transaction));
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.findByIdAndUser(7L, user)).thenReturn(Optional.of(transaction));
 		when(repository.save(transaction)).thenReturn(transaction);
 
 		var result = service.update(7L, form);
 
 		assertThat(result).isEqualTo(transaction);
-		verify(repository).findById(7L);
+		verify(repository).findByIdAndUser(7L, user);
 		verify(mapper).updateEntity(form, transaction);
 		verify(repository).save(transaction);
 	}
 
 	@Test
 	void deletesTransactionById() {
+		var transaction = new Transaction(
+				"Pago gasolina",
+				TransactionType.EXPENSE,
+				new BigDecimal("780.50"),
+				LocalDate.of(2026, 6, 5));
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.findByIdAndUser(7L, user)).thenReturn(Optional.of(transaction));
+
 		service.deleteById(7L);
 
-		verify(repository).deleteById(7L);
+		verify(repository).delete(transaction);
 	}
 }
