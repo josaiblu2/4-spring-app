@@ -50,7 +50,9 @@ class TransactionControllerTests {
 				.andExpect(model().attribute("transactions", transactions))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"theme-toggle\"")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("darkMode: 'class'")))
-				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/theme.js")));
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/theme.js")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString(
+						"Confirma que deseas eliminar esta transaccion")));
 	}
 
 	@Test
