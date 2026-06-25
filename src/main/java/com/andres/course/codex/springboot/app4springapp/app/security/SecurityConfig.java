@@ -17,10 +17,16 @@ public class SecurityConfig {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
 						.requestMatchers(PathPatternRequestMatcher.pathPattern("/h2-console/**")).permitAll()
-						.anyRequest().hasRole("USER"))
+						.requestMatchers("/admin/**").hasRole("ADMIN")
+						.requestMatchers("/transactions/**").hasRole("USER")
+						.anyRequest().authenticated())
 				.formLogin(form -> form
 						.loginPage("/login")
-						.defaultSuccessUrl("/transactions", true)
+						.successHandler((request, response, authentication) -> {
+							var isAdmin = authentication.getAuthorities().stream()
+									.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+							response.sendRedirect(isAdmin ? "/admin/users" : "/transactions");
+						})
 						.permitAll())
 				.logout(logout -> logout
 						.logoutSuccessUrl("/login?logout")
@@ -29,6 +35,9 @@ public class SecurityConfig {
 						.ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern("/h2-console/**")))
 				.headers(headers -> headers
 						.frameOptions(frameOptions -> frameOptions.sameOrigin()))
+				.exceptionHandling(exceptionHandling -> exceptionHandling
+						.accessDeniedHandler((request, response, accessDeniedException) ->
+								response.sendRedirect("/access-denied")))
 				.build();
 	}
 

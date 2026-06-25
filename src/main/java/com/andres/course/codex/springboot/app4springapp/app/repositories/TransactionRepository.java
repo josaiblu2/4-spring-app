@@ -29,6 +29,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
 	Optional<Transaction> findByIdAndUser(Long id, User user);
 
+	long countByUserId(Long userId);
+
 	@Query("""
 			select t
 			from Transaction t

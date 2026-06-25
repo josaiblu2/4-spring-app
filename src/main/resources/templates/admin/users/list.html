@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+	<main th:replace="~{layouts/base :: layout(~{::section})}">
+		<section class="space-y-6">
+			<div class="rounded-2xl bg-white p-6 shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40">
+				<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+					<div>
+						<p class="text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-cyan-300">Admin</p>
+						<h2 class="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">Usuarios</h2>
+						<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Gestiona cuentas y roles de acceso.</p>
+					</div>
+					<a class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus:ring-offset-slate-900"
+							th:href="@{/admin/users/create}">Nuevo usuario</a>
+				</div>
+			</div>
+
+			<div th:if="${successMessage}"
+					class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+					th:text="${successMessage}">Usuario eliminado.</div>
+			<div th:if="${errorMessage}"
+					class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-200"
+					th:text="${errorMessage}">No se pudo eliminar.</div>
+
+			<div class="overflow-hidden rounded-2xl bg-white shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40">
+				<table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+					<thead class="bg-slate-50 dark:bg-slate-800/80">
+						<tr>
+							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Nombre</th>
+							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Email</th>
+							<th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Rol</th>
+							<th class="w-52 px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Acciones</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
+						<tr th:if="${#lists.isEmpty(users)}">
+							<td colspan="4" class="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">No hay usuarios registrados.</td>
+						</tr>
+						<tr th:each="user : ${users}" class="hover:bg-slate-50 dark:hover:bg-slate-800/70">
+							<td class="px-6 py-4 text-sm font-medium text-slate-900 dark:text-slate-100" th:text="${user.fullname}">Admin Principal</td>
+							<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300" th:text="${user.email}">admin@example.com</td>
+							<td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300" th:text="${user.role}">ADMIN</td>
+							<td class="w-52 px-6 py-4 text-right">
+								<div class="flex justify-end gap-2">
+									<a class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-900"
+											th:href="@{/admin/users/{id}/edit(id=${user.id})}">Editar</a>
+									<form th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post">
+										<button type="submit"
+												class="inline-flex items-center justify-center rounded-lg border border-blue-900 bg-blue-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2 dark:border-cyan-300 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200 dark:focus:ring-cyan-300 dark:focus:ring-offset-slate-900">
+											Eliminar
+										</button>
+									</form>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

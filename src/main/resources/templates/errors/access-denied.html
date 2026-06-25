@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+	<main th:replace="~{layouts/base :: layout(~{::section})}">
+		<section class="mx-auto max-w-3xl">
+			<div class="rounded-2xl bg-white p-8 shadow-sm transition-colors dark:bg-slate-900 dark:shadow-slate-950/40">
+				<div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+					<div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-lg font-bold text-blue-700 dark:bg-cyan-950/60 dark:text-cyan-300">
+						403
+					</div>
+					<div class="space-y-4">
+						<div>
+							<p class="text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-cyan-300">Acceso restringido</p>
+							<h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-100"
+									th:text="${accessTitle}">Esta zona requiere permisos especiales</h2>
+							<p class="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
+									th:text="${accessMessage}">
+								Tu sesion esta activa, pero tu cuenta no tiene acceso al backoffice. Puedes volver a tus movimientos o cerrar sesion para entrar con una cuenta administradora.
+							</p>
+						</div>
+						<div class="flex flex-col gap-3 border-t border-slate-200 pt-5 dark:border-slate-800 sm:flex-row">
+							<a class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus:ring-offset-slate-900"
+									th:href="@{${primaryActionUrl}}"
+									th:text="${primaryActionLabel}">Volver</a>
+							<form th:action="@{/logout}" method="post">
+								<button type="submit"
+										class="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-900">
+									Cerrar sesion
+								</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>
