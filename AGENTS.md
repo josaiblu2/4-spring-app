@@ -39,10 +39,12 @@
   - Fragmentos compartidos: `templates/fragments/`.
   - Login: `templates/auth/login.html`.
   - Transacciones: `templates/transactions/`.
+  - Backoffice de usuarios: `templates/admin/users/`.
+  - Errores funcionales: `templates/errors/`.
 
 ## Dominio implementado
 
-- `User` representa usuarios convencionales con:
+- `User` representa cuentas de acceso con:
   - `id`
   - `fullname`
   - `password`
@@ -50,30 +52,55 @@
   - `role`
   - `createdAt`
   - `updatedAt`
-- `UserRole` contiene el rol `USER`.
+- `UserRole` contiene los roles `ADMIN` y `USER`.
 - `Transaction` pertenece obligatoriamente a un `User` mediante `user_id`.
 - Cada usuario autenticado ve y modifica solo sus propias transacciones.
 - Las consultas, busquedas, ediciones y borrados de transacciones deben mantenerse filtradas por el usuario actual.
+- El backoffice permite administrar usuarios con formularios basados en `UserForm`.
+- `TransactionSummary` resume ingresos, egresos, balance, conteo y rango de fechas para el dashboard de transacciones.
+
+## Rutas y experiencia MVC
+
+- `/` redirige segun el rol autenticado:
+  - `ADMIN` -> `/admin/users`.
+  - `USER` -> `/transactions`.
+- `/transactions` es el home operativo del usuario y muestra el resumen mensual y general de sus transacciones.
+- `/transactions/list` muestra el listado completo con busqueda, filtros y paginacion.
+- `/transactions/create`, `/transactions/{id}/edit` y operaciones POST mantienen el alcance del usuario autenticado.
+- `/admin/users` es el home del backoffice y lista usuarios.
+- `/admin/users/create`, `/admin/users/{id}/edit` y operaciones POST permiten crear, actualizar y eliminar usuarios desde el backoffice.
+- `/access-denied` muestra una vista premium y contextual para accesos entre ambientes, en lugar de exponer el Whitelabel Error Page.
+- El layout y el navbar separan ambientes:
+  - Usuarios `USER`: enlaces de transacciones.
+  - Usuarios `ADMIN`: enlaces de backoffice.
+  - No debe haber enlaces visibles al backoffice en el layout publico ni para usuarios no administradores.
 
 ## Seguridad
 
 - Login por email/password con Spring Security.
 - Ruta de login: `/login`.
 - Logout via `POST /logout`.
-- Ruta raiz `/` redirige a `/transactions`.
-- Las rutas de la aplicacion requieren rol `USER`, salvo recursos publicos y login.
+- El login usa un success handler: usuarios `ADMIN` entran a `/admin/users` y usuarios `USER` a `/transactions`.
+- Las rutas `/admin/**` requieren rol `ADMIN`.
+- Las rutas `/transactions/**` requieren rol `USER`.
+- Recursos publicos y login quedan permitidos sin autenticacion.
 - H2 console esta permitida para desarrollo.
 - La autenticacion se carga desde base de datos con `DatabaseUserDetailsService`.
 - El usuario actual se resuelve con `AuthenticatedUserService`.
+- `NavigationModelAdvice` expone banderas de navegacion por autenticacion y rol para condicionar el layout.
+- Los accesos prohibidos redirigen a `/access-denied`.
 - No exponer `password`, `createdAt` ni `updatedAt` en DTOs o vistas salvo que el usuario lo pida explicitamente y sea seguro hacerlo.
 
 ## Datos demo
 
 - `src/main/resources/data.sql` crea usuarios y transacciones demo.
 - Usuarios demo:
+  - `admin@example.com` / `password`
   - `andres@example.com` / `password`
   - `maria@example.com` / `password`
 - Las contrasenas demo estan almacenadas con prefijo `{bcrypt}`.
+- El usuario demo `admin@example.com` tiene rol `ADMIN`.
+- Los usuarios demo `andres@example.com` y `maria@example.com` tienen rol `USER`.
 
 ## Comandos
 
@@ -95,6 +122,10 @@
 - No usar repositorios directamente desde controladores.
 - No exponer entidades JPA como contrato HTTP si se agregan endpoints REST.
 - Al agregar operaciones sobre transacciones, incluir el usuario autenticado en la consulta o buscar por `id` y `user`.
+- Mantener `/transactions` como dashboard/resumen; el listado completo debe vivir en `/transactions/list`.
+- Al agregar enlaces o menus, respetar la separacion de ambientes `USER` y `ADMIN`.
+- El backoffice debe permanecer protegido por rol `ADMIN` y sin enlaces visibles para usuarios `USER` o paginas publicas.
+- Los formularios de usuario no deben mostrar passwords existentes; solo deben permitir definir o reemplazar contrasena de forma segura.
 - Al agregar formularios `POST` en Thymeleaf, considerar CSRF de Spring Security.
 - Actualizar pruebas cuando se cambie seguridad, ownership de transacciones o validacion.
 - Verificar con `.\mvnw.cmd test` antes de entregar cambios.
