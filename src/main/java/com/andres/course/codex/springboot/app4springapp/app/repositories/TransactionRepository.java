@@ -31,6 +31,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
 	long countByUserId(Long userId);
 
+	long countByUser(User user);
+
+	long countByUserAndTransactionDateBetween(User user, LocalDate startDate, LocalDate endDate);
+
 	@Query("""
 			select t
 			from Transaction t

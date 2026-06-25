@@ -43,6 +43,13 @@ public class TransactionController {
 	}
 
 	@GetMapping
+	public String dashboard(Model model) {
+		model.addAttribute("monthlySummary", service.monthlySummary());
+		model.addAttribute("overallSummary", service.overallSummary());
+		return "transactions/dashboard";
+	}
+
+	@GetMapping("/list")
 	public String findAll(@ModelAttribute("filters") TransactionSearchCriteria filters,
 			@PageableDefault(size = 8)
 			@SortDefault.SortDefaults({

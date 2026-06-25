@@ -128,6 +128,45 @@ class TransactionServiceImplTests {
 	}
 
 	@Test
+	void calculatesMonthlySummary() {
+		var currentMonth = java.time.YearMonth.now();
+		var startDate = currentMonth.atDay(1);
+		var endDate = currentMonth.atEndOfMonth();
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.sumAmountByUserAndTypeAndTransactionDateBetween(
+				user, TransactionType.INCOME, startDate, endDate)).thenReturn(new BigDecimal("2000.00"));
+		when(repository.sumAmountByUserAndTypeAndTransactionDateBetween(
+				user, TransactionType.EXPENSE, startDate, endDate)).thenReturn(new BigDecimal("750.00"));
+		when(repository.countByUserAndTransactionDateBetween(user, startDate, endDate)).thenReturn(3L);
+
+		var result = service.monthlySummary();
+
+		assertThat(result.income()).isEqualByComparingTo("2000.00");
+		assertThat(result.expense()).isEqualByComparingTo("750.00");
+		assertThat(result.balance()).isEqualByComparingTo("1250.00");
+		assertThat(result.transactionCount()).isEqualTo(3L);
+		assertThat(result.startDate()).isEqualTo(startDate);
+		assertThat(result.endDate()).isEqualTo(endDate);
+	}
+
+	@Test
+	void calculatesOverallSummary() {
+		when(authenticatedUserService.currentUser()).thenReturn(user);
+		when(repository.sumAmountByUserAndType(user, TransactionType.INCOME)).thenReturn(new BigDecimal("5000.00"));
+		when(repository.sumAmountByUserAndType(user, TransactionType.EXPENSE)).thenReturn(new BigDecimal("1400.00"));
+		when(repository.countByUser(user)).thenReturn(8L);
+
+		var result = service.overallSummary();
+
+		assertThat(result.income()).isEqualByComparingTo("5000.00");
+		assertThat(result.expense()).isEqualByComparingTo("1400.00");
+		assertThat(result.balance()).isEqualByComparingTo("3600.00");
+		assertThat(result.transactionCount()).isEqualTo(8L);
+		assertThat(result.startDate()).isNull();
+		assertThat(result.endDate()).isNull();
+	}
+
+	@Test
 	void savesTransaction() {
 		var form = new TransactionForm(
 				"Supermercado",

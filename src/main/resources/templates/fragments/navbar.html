@@ -3,9 +3,13 @@
 <body>
 	<nav th:fragment="navbar" class="border-b border-slate-200 bg-white transition-colors dark:border-slate-800 dark:bg-slate-900">
 		<div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 text-sm font-medium sm:flex-row sm:items-center sm:justify-between">
-			<div class="flex gap-4">
+			<div th:if="${isUser}" class="flex items-center gap-4">
 				<a class="text-blue-700 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300" th:href="@{/transactions}">Transacciones</a>
-				<a class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200" th:href="@{/actuator}">Actuator</a>
+				<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">Usuario</span>
+			</div>
+			<div th:if="${isAdmin}" class="flex items-center gap-4">
+				<a class="text-blue-700 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300" th:href="@{/admin/users}">Usuarios</a>
+				<span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:bg-cyan-950/60 dark:text-cyan-300">Admin</span>
 			</div>
 			<div class="flex items-center gap-3">
 				<form th:action="@{/logout}" method="post">

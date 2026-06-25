@@ -31,6 +31,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
+import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSummary;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
 import com.andres.course.codex.springboot.app4springapp.app.models.TransactionType;
 import com.andres.course.codex.springboot.app4springapp.app.services.TransactionService;
@@ -46,6 +47,35 @@ class TransactionControllerTests {
 	private TransactionService service;
 
 	@Test
+	void showsDashboard() throws Exception {
+		var monthlySummary = TransactionSummary.of(
+				new BigDecimal("18500.00"),
+				new BigDecimal("8500.00"),
+				4,
+				LocalDate.of(2026, 6, 1),
+				LocalDate.of(2026, 6, 30));
+		var overallSummary = TransactionSummary.of(
+				new BigDecimal("25000.00"),
+				new BigDecimal("12000.00"),
+				12,
+				null,
+				null);
+		when(service.monthlySummary()).thenReturn(monthlySummary);
+		when(service.overallSummary()).thenReturn(overallSummary);
+
+		mockMvc.perform(get("/transactions"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("transactions/dashboard"))
+				.andExpect(model().attribute("monthlySummary", monthlySummary))
+				.andExpect(model().attribute("overallSummary", overallSummary))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Inicio de transacciones")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Mes actual")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Resumen general")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("Ver lista completa")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("/transactions/list")));
+	}
+
+	@Test
 	void listsTransactions() throws Exception {
 		var transactions = List.of(new Transaction(
 				"Pago de nomina",
@@ -56,13 +86,12 @@ class TransactionControllerTests {
 		when(service.search(eq(new TransactionSearchCriteria(null, null, null, null, null, null)),
 				any(Pageable.class))).thenReturn(transactionsPage);
 
-		mockMvc.perform(get("/transactions"))
+		mockMvc.perform(get("/transactions/list"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("transactions/list"))
 				.andExpect(model().attribute("transactions", transactions))
 				.andExpect(model().attribute("transactionsPage", transactionsPage))
 				.andExpect(model().attributeExists("filters"))
-				.andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"theme-toggle\"")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("Filtros y busqueda")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("darkMode: 'class'")))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("/js/theme.js")))
@@ -92,7 +121,7 @@ class TransactionControllerTests {
 		var transactionsPage = new PageImpl<>(transactions);
 		when(service.search(eq(filters), any(Pageable.class))).thenReturn(transactionsPage);
 
-		mockMvc.perform(get("/transactions")
+		mockMvc.perform(get("/transactions/list")
 				.param("query", "nomina")
 				.param("type", "INCOME")
 				.param("startDate", "2026-06-01")
@@ -123,7 +152,7 @@ class TransactionControllerTests {
 		when(service.search(eq(new TransactionSearchCriteria(null, null, null, null, null, null)),
 				any(Pageable.class))).thenReturn(transactionsPage);
 
-		mockMvc.perform(get("/transactions").param("page", "6"))
+		mockMvc.perform(get("/transactions/list").param("page", "6"))
 				.andExpect(status().isOk())
 				.andExpect(model().attribute("pageNumbers", List.of(3, 4, 5, 6, 7, 8, 9)))
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("Primera")))

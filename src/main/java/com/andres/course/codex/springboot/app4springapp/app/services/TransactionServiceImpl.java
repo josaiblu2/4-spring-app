@@ -1,6 +1,8 @@
 package com.andres.course.codex.springboot.app4springapp.app.services;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.YearMonth;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,8 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionForm;
 import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSearchCriteria;
+import com.andres.course.codex.springboot.app4springapp.app.dtos.TransactionSummary;
 import com.andres.course.codex.springboot.app4springapp.app.mappers.TransactionMapper;
 import com.andres.course.codex.springboot.app4springapp.app.models.Transaction;
+import com.andres.course.codex.springboot.app4springapp.app.models.TransactionType;
 import com.andres.course.codex.springboot.app4springapp.app.repositories.TransactionRepository;
 import com.andres.course.codex.springboot.app4springapp.app.security.AuthenticatedUserService;
 
@@ -54,6 +58,35 @@ public class TransactionServiceImpl implements TransactionService {
 				criteria.minAmount(),
 				criteria.maxAmount(),
 				pageable);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public TransactionSummary monthlySummary() {
+		var currentUser = authenticatedUserService.currentUser();
+		var currentMonth = YearMonth.now();
+		var startDate = currentMonth.atDay(1);
+		var endDate = currentMonth.atEndOfMonth();
+		return TransactionSummary.of(
+				repository.sumAmountByUserAndTypeAndTransactionDateBetween(
+						currentUser, TransactionType.INCOME, startDate, endDate),
+				repository.sumAmountByUserAndTypeAndTransactionDateBetween(
+						currentUser, TransactionType.EXPENSE, startDate, endDate),
+				repository.countByUserAndTransactionDateBetween(currentUser, startDate, endDate),
+				startDate,
+				endDate);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public TransactionSummary overallSummary() {
+		var currentUser = authenticatedUserService.currentUser();
+		return TransactionSummary.of(
+				repository.sumAmountByUserAndType(currentUser, TransactionType.INCOME),
+				repository.sumAmountByUserAndType(currentUser, TransactionType.EXPENSE),
+				repository.countByUser(currentUser),
+				null,
+				null);
 	}
 
 	@Override
